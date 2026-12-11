@@ -232,6 +232,8 @@ docker compose -f docker-compose.prod.yml up -d
 
 This starts PostgreSQL with pgvector, Redis, the API, the dashboard and Nginx. Keep `WA_AUTH_DIR` on a persistent volume, otherwise every redeploy asks you to scan the code again. The compose file also mounts a volume for `ATTACHMENTS_DIR`, so uploaded files survive a redeploy.
 
+Prefer a managed host? [docs/deploy-on-floo.md](docs/deploy-on-floo.md) walks through running the dashboard and API on Floo with its managed Postgres instead of the Docker stack, including what still needs an external Redis and persistent storage for WhatsApp sessions.
+
 ## Project structure
 
 ```
