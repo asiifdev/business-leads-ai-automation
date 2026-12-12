@@ -18,6 +18,7 @@ import { MessagingModule } from "./messaging/messaging.module";
 import { MarketingModule } from "./marketing/marketing.module";
 import { EmailModule } from "./email/email.module";
 import { EntitlementsModule } from "./entitlements/entitlements.module";
+import { OnboardingProvisioningModule } from "./onboarding-provisioning/onboarding-provisioning.module";
 import { aiEnvProblems, aiEnvMessage } from "./ai/ai-env";
 
 @Module({
@@ -65,6 +66,9 @@ import { aiEnvProblems, aiEnvMessage } from "./ai/ai-env";
         OVERTURE_PLACES_URL: Joi.string().optional(),
         OVERTURE_MIN_CONFIDENCE: Joi.number().min(0).max(1).optional(),
         OVERTURE_MEMORY_LIMIT: Joi.string().pattern(/^[0-9]{1,2}(\.[0-9])?GB$/).optional(),
+        INVLY_PROVISION_SCRIPT: Joi.string().optional(),
+        INVLY_PROVISION_CREDENTIALS_DIR: Joi.string().optional(),
+        INVLY_BASE_DOMAIN: Joi.string().optional(),
       }).custom((env, helpers) => {
         // No built-in base URL or model names: an incomplete AI setup stops the API here, with a message that says what to write.
         const problems = aiEnvProblems(env);
@@ -92,6 +96,7 @@ import { aiEnvProblems, aiEnvMessage } from "./ai/ai-env";
     MarketingModule,
     EmailModule,
     EntitlementsModule,
+    OnboardingProvisioningModule,
   ],
   controllers: [AppController],
   providers: [
