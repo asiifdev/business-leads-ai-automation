@@ -186,12 +186,20 @@ OPENAI_API_KEY=sk-or-...
 OPENAI_BASE_URL=https://openrouter.ai/api/v1
 OPENAI_MODEL=anthropic/claude-haiku-4-5
 
+# OpenCode Go (subscription) or OpenCode pay-as-you-go
+OPENAI_API_KEY=oc_sk_...
+OPENAI_BASE_URL=https://opencode.ai/inference/go/openai/v1
+OPENAI_MODEL=qwen3.8-max
+EMBEDDING_MODEL=text-embedding-3-small
+
 # Ollama, fully local
 OPENAI_API_KEY=ollama
 OPENAI_BASE_URL=http://localhost:11434/v1
 OPENAI_MODEL=gemma4
 EMBEDDING_MODEL=qwen3-embedding
 ```
+
+Every AI request identifies itself as `Prospex/<version>`. OpenCode Go also expects a stable session id in `x-opencode-session`; when `OPENAI_BASE_URL` points at `opencode.ai`, Prospex fills in an id derived from the workspace (hashed, stable across restarts and different for each business), so the four variables above are enough. To pin your own value, or to add a header another provider wants, set `OPENAI_EXTRA_HEADERS` to a JSON object of strings, for example `{"x-opencode-session":"ses_example"}`; a malformed value stops the API at boot. Only paid models or a Go subscription work from outside OpenCode, so model ids ending in `-free` return 403. A business key saved in Settings → AI gets the same treatment when its base URL is on `opencode.ai`.
 
 With `OPENAI_API_KEY` empty, scraping and rule-based scoring still work, and the AI features (drafts, AI Style, knowledge base) are off. Prospex does not fill the gap with canned text. If indexing a source fails with a 502 or 504 from a slow embedding model, lower `EMBEDDING_BATCH_SIZE` (default 16; a failing batch is also split in half automatically). A local model can take around 40 seconds per draft, so drafting runs in the background and the Outbox shows progress. Writing the Marketing Brief with a local model takes several minutes. For Ollama, a context length of 16,384 is enough (our biggest prompt is about 7,000 tokens) and uses far less memory than the 131,072 some installs default to; if it is sometimes slow or answers with a 500 error, check that nothing else is using the model at the same time, because Ollama serves one request at a time by default.
 
@@ -200,6 +208,7 @@ With `OPENAI_API_KEY` empty, scraping and rule-based scoring still work, and the
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `OPENAI_REASONING_EFFORT` | empty | Set to `none` for reasoning models such as Ollama `gemma4` or `qwen3`: it switches off the thinking phase and is about ten times faster for these tasks. Leave empty for models that do not support it (for example `gpt-4o-mini`). |
+| `OPENAI_EXTRA_HEADERS` | empty | Extra headers sent with every AI request, as a JSON object of strings. OpenCode Go needs `x-opencode-session`; with an `opencode.ai` base URL Prospex derives one per workspace, so this is only for pinning your own value or for a provider that asks for something else. |
 | `BRIEF_SOURCE_CHARS` | `30000` | How much source text each pass of the Marketing Brief reads. Lower it if your model has a small context window. |
 | `SCRAPER_MODE` | `live` | `fixture` returns clearly labelled test leads without phone numbers. For tests and demos only. |
 | `PLAYWRIGHT_NO_SANDBOX` | unset | Set to `true` only where Chromium cannot create its sandbox (most containers; the Docker image sets it). Outside containers keep the sandbox on: the browser opens pages chosen by users. |

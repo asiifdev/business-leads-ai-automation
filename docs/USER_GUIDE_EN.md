@@ -114,6 +114,17 @@ OPENAI_MODEL=anthropic/claude-haiku-4-5
 
 OpenRouter does not offer an search model that suits every chat model, so check that the `EMBEDDING_MODEL` you choose is available.
 
+### OpenCode Go (subscription) or OpenCode pay-as-you-go
+
+```env
+OPENAI_API_KEY=oc_sk_...
+OPENAI_BASE_URL=https://opencode.ai/inference/go/openai/v1
+OPENAI_MODEL=qwen3.8-max
+EMBEDDING_MODEL=text-embedding-3-small
+```
+
+OpenCode asks every client to identify itself and to send a stable session id in `x-opencode-session`. Prospex sends `Prospex/<version>` as the user agent, and when the base URL is on `opencode.ai` it fills in a session id derived from the workspace (hashed, stable across restarts, different per business), so nothing else is needed. To pin your own value, set `OPENAI_EXTRA_HEADERS` to a JSON object, for example `{"x-opencode-session":"ses_example"}`. Only paid models or a Go subscription work from outside OpenCode: model ids ending in `-free` return 403. A business key saved in Settings → AI gets the same header when its base URL is on `opencode.ai`; `OPENAI_EXTRA_HEADERS` itself belongs to the server's `.env`.
+
 ### Ollama (local, free, offline)
 
 ```bash

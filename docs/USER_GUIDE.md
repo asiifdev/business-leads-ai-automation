@@ -112,6 +112,17 @@ OPENAI_MODEL=anthropic/claude-haiku-4-5
 
 OpenRouter tidak menyediakan model pencari yang cocok untuk semua model, jadi periksa apakah `EMBEDDING_MODEL` yang Anda pilih tersedia.
 
+### OpenCode Go (langganan) atau OpenCode bayar sesuai pemakaian
+
+```env
+OPENAI_API_KEY=oc_sk_...
+OPENAI_BASE_URL=https://opencode.ai/inference/go/openai/v1
+OPENAI_MODEL=qwen3.8-max
+EMBEDDING_MODEL=text-embedding-3-small
+```
+
+OpenCode meminta setiap klien memperkenalkan diri dan mengirim ID sesi yang stabil di `x-opencode-session`. Prospex mengirim `Prospex/<version>` sebagai user agent, dan bila base URL berada di `opencode.ai` ia mengisi ID sesi yang diturunkan dari workspace (di-hash, tetap sama setelah restart, berbeda tiap bisnis), jadi tidak ada yang perlu diatur lagi. Untuk memakai nilai Anda sendiri, isi `OPENAI_EXTRA_HEADERS` dengan objek JSON, misalnya `{"x-opencode-session":"ses_example"}`. Hanya model berbayar atau langganan Go yang berfungsi dari luar OpenCode: ID model yang berakhiran `-free` mengembalikan 403. Kunci milik bisnis yang disimpan di Settings → AI mendapat header yang sama bila base URL-nya di `opencode.ai`; `OPENAI_EXTRA_HEADERS` sendiri hanya ada di `.env` server.
+
 ### Ollama (lokal, gratis, offline)
 
 ```bash
