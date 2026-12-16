@@ -30,6 +30,13 @@ test("boot check: a key without endpoint and models is refused, no key is fine",
   assert.match(aiEnvProblems({ OPENAI_API_KEY: "k", OPENAI_BASE_URL: "https://x/v1", OPENAI_MODEL: "m" })[0], /EMBEDDING_MODEL/);
 });
 
+test("boot check: extra headers must be a JSON object of strings", () => {
+  const complete = { OPENAI_API_KEY: "k", OPENAI_BASE_URL: "https://opencode.ai/inference/go/openai/v1", OPENAI_MODEL: "m", EMBEDDING_MODEL: "e" };
+  assert.deepEqual(aiEnvProblems({ ...complete, OPENAI_EXTRA_HEADERS: '{"x-opencode-session":"ses_example"}' }), []);
+  assert.match(aiEnvProblems({ ...complete, OPENAI_EXTRA_HEADERS: "{" })[0], /OPENAI_EXTRA_HEADERS/);
+  assert.match(aiEnvProblems({ ...complete, OPENAI_EXTRA_HEADERS: '{"x-test":1}' })[0], /OPENAI_EXTRA_HEADERS/);
+});
+
 test("a workspace key keeps its own base URL and models", () => {
   const s = pickAiSettings({ apiKey: "k", baseURL: "https://openrouter.ai/api/v1", model: "x/y", embeddingModel: "emb" }, true, server);
   assert.equal(s.source, "workspace");

@@ -11,7 +11,7 @@ A map of how Prospex is put together, for people who want to change it.
                                           │
                                           ├──► Chromium via Playwright (Google Maps scraping; JavaScript-only pages)
                                           │       └─ web pages go through SafeProxy: public addresses only
-                                          ├──► AI provider (OpenAI-compatible: OpenAI, OpenRouter, Ollama)
+                                          ├──► AI provider (OpenAI-compatible: OpenAI, OpenRouter, OpenCode, Ollama)
                                           └──► WhatsApp (Baileys linked device, behind WhatsappProvider)
 ```
 

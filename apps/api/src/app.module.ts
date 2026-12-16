@@ -35,6 +35,7 @@ import { aiEnvProblems, aiEnvMessage } from "./ai/ai-env";
         OPENAI_MODEL: Joi.string().allow("").default(""),
         OPENAI_BASE_URL: Joi.string().allow("").default(""),
         OPENAI_REASONING_EFFORT: Joi.string().allow("").default(""),
+        OPENAI_EXTRA_HEADERS: Joi.string().allow("").default(""),
         EMBEDDING_MODEL: Joi.string().allow("").default(""),
         EMBEDDING_BATCH_SIZE: Joi.number().integer().min(1).max(256).default(16),
         PUBLIC_API_URL: Joi.string().uri().allow("").optional(), // .env.example ships it empty

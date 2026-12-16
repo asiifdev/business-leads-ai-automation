@@ -2,6 +2,10 @@
 
 ## Unreleased (2026-11-15)
 
+### Added (OpenCode Go as an AI provider)
+- **OpenCode Go works without a proxy.** Every AI request now identifies itself as `Prospex/<version>` instead of the SDK's generic user agent, and, when `OPENAI_BASE_URL` points at `opencode.ai`, carries a stable `x-opencode-session` derived from the workspace (hashed, stable across restarts, different per business), which Go asks for so routing and prompt caching have something to key on. A business key saved in Settings → AI is treated the same way; the session id never contains the workspace id. `OPENAI_EXTRA_HEADERS` (JSON object of strings) pins your own value or adds headers another provider wants; it is parsed and validated in `apps/api/src/ai/ai-headers.ts`, and a malformed value stops the API at boot instead of calling the provider without it. Embedding requests work on Go with the same key; `-free` model ids still return 403 outside OpenCode.
+- `OPENAI_EXTRA_HEADERS` refuses line breaks, reserved headers (`authorization`, `content-length`, `content-type`, `host`) and non-string values, and the README, both user guides and `.env.example` now show a Go example.
+
 ### Added (sales playbook)
 - **An expert sales writer for any niche and any country.** New `messaging/sales-playbook.ts`: a persona (a veteran marketing and sales expert; it shapes thinking and never appears in a message), the craft of a message that gets answered (hook from the recipient's world, one outcome-focused bridge, at most one sourced proof, one easy question, no length limit), market wording from the campaign's country and language (taken from `Intl`, no country list in code), and a follow-up craft where every follow-up brings something new. See `docs/sales-playbook.md`.
 - **Sales judge.** After the fact audit passes, a second model reads the message as the prospect would and scores hook, value, ask and human voice; a clearly weak message goes back to the writer with one concrete fix. An unreadable answer never blocks a draft.

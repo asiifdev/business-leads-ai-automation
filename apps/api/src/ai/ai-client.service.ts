@@ -8,6 +8,7 @@ import * as dns from "dns";
 import * as https from "https";
 import * as net from "net";
 import { hostIsPublic, isBlockedAddress } from "../marketing/url-fetch";
+import { aiDefaultHeaders, parseExtraHeaders } from "./ai-headers";
 
 export interface ChatMessage {
   role: "system" | "user" | "assistant";
@@ -179,13 +180,18 @@ export class WorkspaceAi {
 
   /**
    * `publicOnly` is set for workspace-supplied endpoints on a shared server: connections go through
-   * `publicOnlyLookup`. The server's own endpoint is the operator's choice and is left alone.
+   * `publicOnlyLookup`. The server's own endpoint is the operator's choice and is left alone. `defaultHeaders` carries
+   * the user agent and the provider's session header (see `ai-headers.ts`).
    */
-  constructor(readonly settings: AiSettings, private readonly opts: { publicOnly?: boolean; embedBatchSize?: number; onUsage?: (u: AiUsage) => void } = {}) {
+  constructor(
+    readonly settings: AiSettings,
+    private readonly opts: { publicOnly?: boolean; embedBatchSize?: number; onUsage?: (u: AiUsage) => void; defaultHeaders?: Record<string, string> } = {},
+  ) {
     this.client = settings.apiKey
       ? new OpenAI({
           apiKey: settings.apiKey,
           baseURL: settings.baseURL,
+          ...(opts.defaultHeaders && Object.keys(opts.defaultHeaders).length ? { defaultHeaders: opts.defaultHeaders } : {}),
           ...(opts.publicOnly && settings.baseURL ? { httpAgent: new PublicOnlyAgent() } : {}),
         })
       : null;
@@ -339,6 +345,8 @@ export class AiClientService {
   private readonly cache = new Map<string, { at: number; ai: WorkspaceAi }>();
   private readonly server: ServerAiDefaults;
   private readonly allowPrivateBaseUrl: boolean;
+  /** `OPENAI_EXTRA_HEADERS`: parsed once at boot, validated by `aiEnvProblems`. */
+  private readonly extraHeaders: Record<string, string>;
 
   constructor(private readonly config: ConfigService, private readonly prisma: PrismaService, private readonly limits: LimitsService) {
     this.server = {
@@ -349,6 +357,7 @@ export class AiClientService {
       reasoningEffort: config.get<string>("OPENAI_REASONING_EFFORT") || undefined,
     };
     this.allowPrivateBaseUrl = config.get<string>("EDITION") !== "hosted" || config.get<string>("AI_ALLOW_PRIVATE_BASE_URL") === "true";
+    this.extraHeaders = parseExtraHeaders(config.get<string>("OPENAI_EXTRA_HEADERS"));
   }
 
   /** True when this server has its own key, whatever any workspace does. */
@@ -374,6 +383,7 @@ export class AiClientService {
     const ai = new WorkspaceAi(settings, {
       publicOnly: settings.source === "workspace" && !this.allowPrivateBaseUrl,
       embedBatchSize: Number(this.config.get("EMBEDDING_BATCH_SIZE")) || 16,
+      defaultHeaders: aiDefaultHeaders({ baseURL: settings.baseURL, workspaceId, extra: this.extraHeaders }),
       onUsage: (u) => void this.logUsage(workspaceId, u),
     });
     this.cache.set(workspaceId, { at: Date.now(), ai });
